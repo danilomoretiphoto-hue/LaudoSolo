@@ -6,22 +6,6 @@
       "**/.*",
       "**/node_modules/**",
       "nginx.conf"
-    ],
-    "rewrites": [
-      {
-        "source": "/api/**",
-        "run": {
-          "serviceId": "laudosolo-backend",
-          "region": "southamerica-east1"
-        }
-      },
-      {
-        "source": "/health",
-        "run": {
-          "serviceId": "laudosolo-backend",
-          "region": "southamerica-east1"
-        }
-      }
     ]
   }
 }

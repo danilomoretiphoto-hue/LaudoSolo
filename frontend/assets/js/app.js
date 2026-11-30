@@ -7,7 +7,11 @@
   // ------------------------------------------------------------------ //
   const queryApi = new URLSearchParams(window.location.search).get('api');
   const API_BASE = String(
-    window.AGRO_API_BASE ?? queryApi ?? (window.location.protocol === 'file:' ? 'http://localhost:8000' : '')
+    window.AGRO_API_BASE ?? queryApi ?? (
+      window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:'
+        ? 'http://localhost:8000'
+        : 'https://laudosolo-backend-152532833481.southamerica-east1.run.app'
+    )
   ).replace(/\/$/, '');
   const API = `${API_BASE}/api/v1`;
   const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
@@ -137,7 +141,7 @@
     }[estado] || ['bg-slate-500', 'text-slate-500', true];
     const dot = $('status-dot');
     dot.className = `status-dot inline-block h-2.5 w-2.5 rounded-full ${cores[0]} ${cores[1]} ${cores[2] ? 'is-offline' : ''}`;
-    $('status-text').textContent = estado === 'offline' ? 'Sistema offline' : 'Sistema online';
+    $('status-text').textContent = estado === 'offline' ? 'Sistema offline' : (state.provider === 'ollama' ? 'Sistema online local' : 'Sistema online');
     const provSelect = $('provider-select');
     if (provSelect) provSelect.value = state.provider;
     const engineLabel = $('engine-label');
@@ -789,10 +793,10 @@
       const dados = await lerJson(resp);
       if (!resp.ok || !dados) throw new Error('health');
       if (provider !== state.provider) return;
-      const disponivel = dados.gemini_configurado;
+      const disponivel = provider === 'ollama' ? dados.ollama_disponivel : dados.gemini_configurado;
       setState({ health: { estado: disponivel ? 'online' : 'parcial' } });
     } catch (_) {
-      setState({ health: { estado: 'offline' } });
+      if (provider === state.provider) setState({ health: { estado: 'offline' } });
     }
   }
 

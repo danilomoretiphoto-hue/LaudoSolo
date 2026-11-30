@@ -138,7 +138,7 @@ class Settings:
         return cls(
             app_name="LaudoSolo",
             gemini_api_key=_env_str("GEMINI_API_KEY", _env_str("GOOGLE_API_KEY", "")),
-            gemini_model=_env_str("GEMINI_MODEL", "gemini-2.5-flash"),
+            gemini_model=_env_str("GEMINI_MODEL", "gemini-3.8-flash"),
             gemini_timeout_s=max(10, _env_int("GEMINI_TIMEOUT_S", 150)),
             llm_max_retries=max(1, _env_int("LLM_MAX_RETRIES", 3)),
             ollama_base_url=_env_str("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/"),

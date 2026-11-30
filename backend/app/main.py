@@ -285,13 +285,15 @@ async def health(request: Request) -> HealthResponse:
     settings: Settings = request.app.state.settings
     watcher: Optional[FolderWatcher] = request.app.state.watcher
     extraction: ExtractionService = request.app.state.extraction
+    ollama_extraction: OllamaExtractor = request.app.state.ollama_extraction
+    ollama_health = await ollama_extraction.verificar_saude(timeout_s=1.0)
     return HealthResponse(
         status="ok",
         versao=__version__,
         modelo_llm=settings.gemini_model,
         gemini_configurado=extraction.configurado,
         ollama_modelo=settings.ollama_model,
-        ollama_disponivel=False,
+        ollama_disponivel=ollama_health.pronto,
         watcher_ativo=bool(watcher and watcher.ativo),
     )
 
