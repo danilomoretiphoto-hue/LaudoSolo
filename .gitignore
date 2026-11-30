@@ -1,0 +1,37 @@
+# Ambientes e Segredos (NUNCA commitar chaves)
+.env
+.env.*
+!.env.example
+backend/.env
+
+# Python e Testes
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Armazenamento local temporário
+storage/entrada/*
+!storage/entrada/.gitkeep
+storage/processados/*
+!storage/processados/.gitkeep
+storage/ignorados/*
+!storage/ignorados/.gitkeep
+storage/erros/*
+!storage/erros/.gitkeep
+storage/resultados/*
+!storage/resultados/.gitkeep
+
+# Firebase
+.firebase/
+firebase-debug.log*
+
+# IDEs e Sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

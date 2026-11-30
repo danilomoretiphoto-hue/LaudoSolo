@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>LaudoSolo — Leitura inteligente de laudos de solo</title>
+  <meta name="description" content="Envie o laudo de análise de solo (PDF ou foto) e receba em segundos o diagnóstico por talhão, calagem, gessagem, adubação e produtos comerciais equivalentes.">
+  <meta name="theme-color" content="#020617">
+  <meta name="color-scheme" content="dark">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="assets/css/custom.css">
+</head>
+
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased text-base">
+
+  <section id="intro-screen" class="intro-screen" aria-label="Abertura do LaudoSolo">
+    <video id="intro-video" class="intro-video" autoplay muted playsinline preload="auto" aria-label="Vídeo de abertura do LaudoSolo">
+      <source src="assets/video/abertura.mp4" type="video/mp4">
+    </video>
+    <button id="intro-skip" class="intro-skip" type="button">Pular abertura</button>
+  </section>
+
+  <!-- Barra de navegação -->
+  <header class="app-nav sticky top-0 z-40 border-b border-slate-800 bg-slate-950/85">
+    <nav class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6" aria-label="Navegação principal">
+      <a href="./" class="flex items-center gap-3" id="nav-logo" aria-label="LaudoSolo — início">
+        <img src="assets/img/agrosoilreader-logo.jpg" class="brand-logo" alt="LaudoSolo — Análise de Solo e Prescrição Agronômica Inteligente">
+      </a>
+
+      <div class="flex items-center gap-2">
+        <div id="status-indicator" class="flex items-center gap-2 rounded-full border border-slate-800 bg-slate-900 px-3 py-1.5 text-sm font-semibold text-slate-200" role="status" aria-live="polite">
+          <span id="status-dot" class="status-dot is-offline inline-block h-2.5 w-2.5 rounded-full bg-slate-500 text-slate-500"></span>
+          <span id="status-text">Sistema online</span>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6 sm:pt-10">
+
+    <!-- Banner de erro/aviso -->
+    <div id="error-banner" class="mb-6 hidden" role="alert"></div>
+
+    <!-- Vista: upload -->
+    <section id="view-upload" aria-labelledby="titulo-principal" class="mx-auto max-w-3xl">
+      <div class="mb-8 text-center">
+        <p class="mb-3 inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-300">
+          <span id="engine-label">VISÃO COMPUTACIONAL</span> · CÁLCULO AGRONÔMICO · RECOMENDAÇÃO
+        </p>
+        <h1 id="titulo-principal" class="text-3xl font-extrabold tracking-tight sm:text-5xl">
+          Do laudo ao <span class="text-emerald-400">diagnóstico</span> em segundos
+        </h1>
+        <p class="mx-auto mt-4 max-w-2xl text-base text-slate-300 sm:text-lg">
+          Fotografe o boletim de análise de solo ou envie o PDF. Normalizamos as unidades, recalculamos SB, CTC, V% e m%
+          e prescrevemos calagem, gessagem e adubação por talhão.
+        </p>
+      </div>
+
+      <div id="dropzone" class="dropzone rounded-3xl border-2 border-dashed border-slate-700 bg-slate-900/60 p-6 text-center sm:p-10" tabindex="-1">
+        <div class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-slate-800 bg-slate-900 text-emerald-400">
+          <svg viewBox="0 0 24 24" class="h-8 w-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>
+          </svg>
+        </div>
+        <p class="text-lg font-bold text-slate-100">Arraste o laudo aqui</p>
+        <p class="mt-1 text-sm text-slate-300">PDF nativo, digitalizado ou foto · até 20 MB</p>
+
+        <div class="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center">
+          <button id="btn-camera" type="button"
+            class="inline-flex min-h-[3.5rem] items-center justify-center gap-3 rounded-2xl bg-emerald-500 px-7 text-lg font-extrabold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400">
+            <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.5"/>
+            </svg>
+            Fotografar laudo
+          </button>
+          <button id="btn-file" type="button"
+            class="inline-flex min-h-[3.5rem] items-center justify-center gap-3 rounded-2xl border border-slate-700 bg-slate-900 px-7 text-lg font-bold text-slate-100 transition hover:border-emerald-500/60 hover:bg-slate-800">
+            <svg viewBox="0 0 24 24" class="h-6 w-6 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>
+            </svg>
+            Escolher arquivo
+          </button>
+        </div>
+
+        <!-- Captura direta pela câmara traseira (um só toque) -->
+        <input id="input-camera" class="sr-only-input" type="file" accept="image/*" capture="environment" aria-label="Capturar foto do laudo com a câmara">
+        <input id="input-file" class="sr-only-input" type="file" accept="application/pdf,image/*,.heic,.heif" aria-label="Selecionar arquivo de laudo">
+      </div>
+
+      <details id="advanced-params" class="mt-5 rounded-2xl border border-slate-800 bg-slate-900/60">
+        <summary class="flex items-center justify-between gap-3 px-5 py-4 text-sm font-bold text-slate-200">
+          <span>Parâmetros de calagem</span>
+          <svg class="chevron h-5 w-5 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="grid grid-cols-1 gap-4 border-t border-slate-800 p-5 sm:grid-cols-2">
+          <label class="block text-sm font-semibold text-slate-200" for="param-v2">
+            V% alvo (V₂)
+            <input id="param-v2" type="number" inputmode="decimal" min="1" max="100" step="1" value="70"
+              class="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-base text-slate-100 focus:border-emerald-500 focus:outline-none">
+          </label>
+          <label class="block text-sm font-semibold text-slate-200" for="param-prnt">
+            PRNT do calcário (%)
+            <input id="param-prnt" type="number" inputmode="decimal" min="1" max="100" step="1" value="85"
+              class="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-base text-slate-100 focus:border-emerald-500 focus:outline-none">
+          </label>
+        </div>
+      </details>
+
+      <ul class="mt-8 grid grid-cols-1 gap-3 text-sm text-slate-300 sm:grid-cols-3">
+        <li class="rounded-2xl border border-slate-800 bg-slate-900/50 p-4"><strong class="block text-slate-100">Triagem inteligente</strong>Descarta certificados PAQLF e ensaios geoquímicos.</li>
+        <li class="rounded-2xl border border-slate-800 bg-slate-900/50 p-4"><strong class="block text-slate-100">Unidades unificadas</strong>mmolc, ppm e dag/kg → cmolc/dm³ e g/dm³.</li>
+        <li class="rounded-2xl border border-slate-800 bg-slate-900/50 p-4"><strong class="block text-slate-100">Método de P preservado</strong>Resina e Mehlich-1 nunca se misturam.</li>
+      </ul>
+    </section>
+
+    <!-- Vista: processamento -->
+    <section id="view-processing" class="mx-auto hidden max-w-2xl" aria-labelledby="titulo-processando" aria-live="polite">
+      <div class="rounded-3xl border border-slate-800 bg-slate-900/70 p-6 sm:p-10">
+        <div class="flex flex-col items-center text-center">
+          <div class="orbit mb-6" aria-hidden="true"></div>
+          <h2 id="titulo-processando" class="text-2xl font-extrabold">Analisando o laudo…</h2>
+          <p id="processing-file" class="mt-1 max-w-full truncate text-sm text-slate-300"></p>
+          <div class="mt-5 h-2 w-full overflow-hidden rounded-full bg-slate-800">
+            <div id="progress-bar" class="progress-bar h-full rounded-full transition-all duration-700" style="width: 8%"></div>
+          </div>
+        </div>
+        <ol id="processing-steps" class="mt-8 space-y-4"></ol>
+        <p class="mt-8 text-center text-xs text-slate-300">A leitura multimodal pode levar de 10 a 60 segundos conforme o tamanho do documento.</p>
+      </div>
+    </section>
+
+    <!-- Vista: resultados -->
+    <section id="view-results" class="hidden" aria-labelledby="titulo-resultados">
+      <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h2 id="titulo-resultados" class="text-2xl font-extrabold tracking-tight sm:text-3xl">Diagnóstico do laudo</h2>
+        <div class="no-print flex gap-2">
+          <button id="btn-copy-link" type="button" class="rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-bold text-slate-100 transition hover:border-emerald-500/60">Copiar link</button>
+          <button id="btn-new" type="button" class="rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-extrabold text-slate-950 transition hover:bg-emerald-400">Analisar novo laudo</button>
+        </div>
+      </div>
+
+      <div id="meta-header" class="mb-6"></div>
+      <div id="kpi-panel" class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3"></div>
+      <div id="global-warnings" class="mb-6"></div>
+
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <h3 class="text-lg font-bold text-slate-100">Talhões e camadas <span id="talhao-count" class="ml-1 text-sm font-semibold text-slate-300"></span></h3>
+        <div id="severity-filter" class="flex flex-wrap gap-2" role="group" aria-label="Filtrar por severidade"></div>
+      </div>
+      <div id="talhao-grid" class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3"></div>
+
+      <section id="purchase-summary" class="mb-8 mt-8 rounded-3xl border border-emerald-500/30 bg-slate-900/70 p-5 sm:p-6" aria-labelledby="purchase-summary-title">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h3 id="purchase-summary-title" class="text-xl font-extrabold text-slate-50">Resumo de compras por área</h3>
+            <p class="mt-1 max-w-3xl text-sm text-slate-300">Informe a área em hectares de cada talhão para calcular a quantidade total de cada insumo. Os produtos comerciais listados são alternativas equivalentes; não some as alternativas entre si.</p>
+          </div>
+          <button id="btn-export-receituario" type="button" class="no-print inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-extrabold text-slate-950 transition hover:bg-emerald-400" disabled>
+            Exportar receituário (PDF)
+          </button>
+        </div>
+        <p id="purchase-validation" class="mt-3 text-sm font-semibold text-amber-200" aria-live="polite"></p>
+        <div id="purchase-area-fields" class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
+        <div id="purchase-totals" class="mt-6 border-t border-slate-800 pt-5"></div>
+      </section>
+
+      <p class="mt-10 rounded-2xl border border-slate-800 bg-slate-900/60 p-4 text-xs leading-relaxed text-slate-300">
+        As recomendações são calculadas automaticamente a partir dos dados extraídos do laudo e têm caráter orientativo.
+        Valide-as com o Engenheiro Agrônomo responsável antes da aplicação. Disponibilidade e registro dos produtos
+        comerciais devem ser confirmados com o distribuidor.
+      </p>
+    </section>
+
+    <section id="print-receituario" class="hidden" aria-label="Receituário de insumos para impressão"></section>
+  </main>
+
+  <footer class="app-footer fixed inset-x-0 bottom-0 z-30 border-t border-slate-800 bg-slate-950/95 px-3 py-2 text-center text-xs font-medium text-slate-300 backdrop-blur">
+    Desenvolvido por Danilo Moreti do Nascimento — 6º Semestre de Big Data
+  </footer>
+
+  <script src="assets/js/app.js" defer></script>
+</body>
+</html>
